@@ -12,6 +12,8 @@ metadata:
       - whisper-vad-speech-segments
     resources:
       - scripts/say.py
+      - hooks/say-input-guard.py
+      - scripts/install-input-guard.py
     aliases:
       say:
         args: []
@@ -36,13 +38,31 @@ metadata:
       `https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin`,
       sha256 `29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf`.
 
-3. Usage: records one voice message from the default ALSA microphone and
+3. Input guard: include this step in the installation plan for every
+   installed harness. `hooks/say-input-guard.py` blocks ask-user calls
+   (Factory Droid `AskUser`, Claude Code `AskUserQuestion`, Devin CLI
+   `ask_user_question`) whose questions lack an option labeled `Say`, and
+   adds a SessionStart reminder; it does nothing where the
+   `integrations-say` skill is not installed. After the resources are
+   installed, run `python3 scripts/install-input-guard.py` from the resource
+   root and show its full diff output in the plan (exit 0: up to date; exit
+   3: changes pending). It covers each harness whose configuration directory
+   exists; `--harness` limits it. After `Allow`, rerun it with `--apply`.
+   If an existing guard or registration differs, it stops with exit 4 and
+   changes nothing; add `--replace` only after the user explicitly approves
+   replacing the shown difference. It backs up replaced files under
+   `backups/say-input-guard/` in Hub home and preserves unrelated settings
+   and hooks. Verify in each harness: send its installed guard a sample event
+   with and without a Say option (expect exit 0 and exit 2), then confirm
+   that a live ask-user call with Say is accepted and one without is blocked.
+
+4. Usage: records one voice message from the default ALSA microphone and
    writes only its transcript to stdout; labels go to stderr. Options:
    `--language` (default `auto`), `--start-timeout`, `--silence-timeout`,
    `--max-duration`, and `--device`. Esc finishes and transcribes; Ctrl+C
    cancels. `--help` prints usage. No audio files are written.
 
-4. When the user selects or requests Say, run `say`. Show every successful,
+5. When the user selects or requests Say, run `say`. Show every successful,
    non-empty transcript in full, unchanged, and require an interactive
    **Confirm / Correct / Reject** gate, also offering **Say** and a typed
    answer, before treating it as user input or acting on it.
@@ -57,7 +77,7 @@ metadata:
    approvals. On cancellation, failure, or empty output, infer no response or
    approval and offer another attempt or input method.
 
-5. Verification: the agent runs `say --help` (expect usage). For the spoken
+6. Verification: the agent runs `say --help` (expect usage). For the spoken
    check, the agent runs `say` while the user speaks a short sentence and
    pauses (expect that sentence as text); if the agent's shell cannot reach
    the microphone, the user runs it.

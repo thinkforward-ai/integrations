@@ -29,8 +29,9 @@ no maintained installed-tool inventory or redundant bin command requirement.
 The [design and exact skill texts are approved](decisions/20261018-2243-skill-led-integration-design.md).
 
 Development checks are `./tests/hello-world.sh`, `./tests/say/test_say.sh`, and
-`python3 -m unittest discover -s tests/say`. The say checks need the models in
-the ignored `skills/say/models/`. The installation workflow does not run them
+`python3 -m unittest discover -s tests/say`. The say transcription checks need
+the models in the ignored `skills/say/models/`; the input guard checks in
+`tests/say/test_say_input_guard.py` do not. The installation workflow does not run them
 automatically.
 
 ## Project records

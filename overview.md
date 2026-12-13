@@ -45,7 +45,10 @@ integrations/
     │   └── scripts/hello-world.sh
     └── say/
         ├── SKILL.md
-        └── scripts/say.py
+        ├── hooks/say-input-guard.py
+        └── scripts/
+            ├── say.py
+            └── install-input-guard.py
 ```
 
 1. Custom resources retain their relative paths under
@@ -65,6 +68,12 @@ integrations/
 5. Large downloaded artifacts, such as models, are not stored in Git. A tool
    skill declares them as extra setup steps with pinned URLs and sha256 values;
    see the [say design](decisions/20261018-2322-say-integration.md).
+6. Say bundles an input guard that keeps Say available at ask-user gates in
+   Factory Droid, Claude Code, and Devin CLI. Its setup step registers it in
+   each installed harness's own hook configuration, showing diffs and
+   replacing a differing local copy only after approval; see the
+   [input guard decision](decisions/20261213-1225-say-input-guard-ownership.md)
+   and the [all-harness decision](decisions/20261213-1255-say-input-guard-all-harnesses.md).
 
 ## Operating constraints
 
@@ -107,7 +116,9 @@ integrations/
    The sample declares the optional alias `hello`.
 2. **Say:** local voice-to-text with Whisper. Its program, development tests,
    and skill exist; the skill downloads the multilingual base and Silero
-   speech-detection models. It declares the optional alias `say`.
+   speech-detection models. It declares the optional alias `say`. Its input
+   guard covers Factory Droid, Claude Code, and Devin CLI; Windows and macOS
+   validation are owner TODOs.
 3. **Implementation:** the shared skill, bootstrap resource, and both tool
    skills exist in their repositories.
 4. **Deployment:** hello-world and say, the bootstrap, and the `hello` and
@@ -121,6 +132,25 @@ integrations/
 
 ## Collaboration
 
-1. **Mode:** Solo.
+1. **Mode:** Team: Maxim Nikitin, stakeholder, and the validation roles below.
 2. **Driving:** AI-driven, with stakeholder approval for design decisions,
    explicit requests for task execution, and separate installation approval.
+
+## Contributing Roles
+
+1. **Stakeholder:** Maxim Nikitin. Approves design decisions, task execution,
+   and installations.
+2. **Linux validator:** AI (delegated), on the local Ubuntu machine.
+3. **Factory Droid validator:** AI (delegated).
+4. **Claude Code validator:** AI (delegated).
+5. **Devin CLI validator:** AI (delegated).
+6. **Windows owner:** Not assigned. Until assigned, each change records a
+   Windows TODO.
+7. **macOS owner:** Not assigned. Until assigned, each change records a
+   macOS TODO.
+
+All validation roles are mandatory for every change: each proposal and task
+needs their verdicts, and a task closes only with evidence per role or an
+explicit owner TODO. The supported operating systems and harnesses are those
+Agent Hub supports, because integrations install through it. See the
+[cross-platform and cross-harness validation decision](decisions/20261213-1234-cross-platform-cross-harness-validation.md).

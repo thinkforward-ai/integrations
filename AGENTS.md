@@ -46,3 +46,19 @@ named `integrations`; origin is `git@github.com:thinkforward-ai/integrations.git
    helper, no redundant bin commands, and no maintained installed-tool inventory.
    Design approval does not authorize implementation, installation, or external
    sharing. Create executable task records only after review.
+
+## Cross-platform and cross-harness changes
+
+1. Implement every change for all supported operating systems (Linux, macOS,
+   and Windows) and all supported agent harnesses (Factory Droid, Devin CLI,
+   and Claude Code). Recording a gap is not a substitute for doing the work.
+2. Each OS and harness has a validation role in the overview roster. Delegate
+   the adaptation and validation for an environment to its role holder, for
+   example a subagent acting as that role. Each role must confirm with live
+   evidence that the change works there.
+3. Each proposal and task carries a verdict from every role: no concern,
+   condition, objection, or not applicable with its reason. A task closes
+   only with evidence from each role. Where a role has no holder or cannot
+   reach its environment, the work stays open as that owner's TODO and the
+   change is not reported as supported there.
+4. When a new OS or harness becomes supported, add its validation role first.
