@@ -62,7 +62,8 @@ metadata:
    `--max-duration`, and `--device`. Esc finishes and transcribes; Ctrl+C
    cancels. `--help` prints usage. No audio files are written.
 
-5. When the user selects or requests Say, run `say`. Show every successful,
+5. When the user selects or requests Say, run `say --silence-timeout 15`:
+   the default 5 s cuts speakers off mid-thought. Show every successful,
    non-empty transcript in full, unchanged, and require an interactive
    **Confirm / Correct / Reject** gate, also offering **Say** and a typed
    answer, before treating it as user input or acting on it.
